@@ -1,66 +1,138 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+  const[isLoggedIn,setIsLoggedIn]=useState(false);
+
+  const[username,setUsername]=useState("");
+  const[password,setPassword]=useState("");
+
+  const [eventName, setEventName] = useState("");
+  const [eventDate,setEventDate]=useState('');
+  const [eventLocation,setEventLocation]=useState('');
+  const [events,setEvents]=useState([]);
+
+  const login=()=>{
+    if(
+      username=== "admin" && 
+      password === "12345"
+    ){
+      setIsLoggedIn(true);
+    }else{
+      alert("Invalid Username or Password");
+    }
+  };
+
+
+  const deleteEvent=(id)=>{
+      setEvents(
+        events.filter((event)=> event.id !==id));
+    };
+  
+  const addEvent=()=>{
+    if(!eventName || !eventDate) return;
+    const newEvent={
+      id:Date.now(),
+      name:eventName,
+      date:eventDate,
+      location:eventLocation,
+      
+    };
+    
+    setEvents([...events,newEvent]);
+    setEventName(" ");
+    setEventDate(" ");
+    setEventLocation(" ");
+  };
+
+  if(!isLoggedIn){
+    return(
+      <div className="background-animation">
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+  <span></span>
+
+      <div className="log">
+      <div className="log-in">
+        <h1>Login</h1>
+
+        <input
+        type="text"
+        placeholder="Username"
+        value={username}
+        onChange={(e)=>
+          setUsername(e.target.value)
+        }
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <input
+        type="text"
+        placeholder="Password"
+        value={password}
+        onChange={(e)=>
+          setPassword(e.target.value)
+        }
+        />
+
+        <button onClick={login}>Enter</button>
+      </div>
+      </div>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="mainpage">
+    
+      <h1>Event Management System</h1>
+<div className="container">
+      <input
+        type="text"
+        placeholder="Enter Event Name"
+        value={eventName}
+        onChange={(e) =>
+          setEventName(e.target.value)
+        }
+      />
+      <input 
+        type="date"
+        value={eventDate}
+        onChange={(e) =>
+          setEventDate(e.target.value)
+        }required
+      />
+      <input 
+        type="text"
+        placeholder="Enter Event Location"
+        value={eventLocation}
+        onChange={(e) =>
+          setEventLocation(e.target.value)
+        } required
+      />
+      <button onClick={addEvent}>
+        Add Events
+      </button>
+
+      <div className="card">
+        {events.map((event)=>(
+          <div className="event-card" key={event.id}>
+            <h3>{event.name}</h3>
+            <p>Date: {event.date}</p>
+            <p>Location: {event.location}</p>
+            
+            <button onClick={()=>deleteEvent(event.id)}>
+        Delete Event
+      </button><br /><hr />
+            </div>
+            
+        ))}
+        
+        
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    </div>
     </div>
   );
 }
